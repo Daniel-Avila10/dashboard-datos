@@ -1,0 +1,7 @@
+[
+  { "id": 1, "modelo": "Regresión Lineal", "precision": 88.5, "registros": 1200, "estado": "Activo" },
+  { "id": 2, "modelo": "Árbol de Decisión", "precision": 91.2, "registros": 2500, "estado": "Activo" },
+  { "id": 3, "modelo": "Random Forest", "precision": 95.8, "registros": 4800, "estado": "Activo" },
+  { "id": 4, "modelo": "Red Neuronal MLP", "precision": 93.4, "registros": 3100, "estado": "En prueba" },
+  { "id": 5, "modelo": "K-Means Clustering", "precision": 84.0, "registros": 1950, "estado": "Activo" }
+]
