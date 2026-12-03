@@ -1,11 +1,18 @@
 import { useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
+import DashboardLayout from './components/DashboardLayout';
+import PanelFiltros from './components/PanelFiltros';
 import TarjetaMetrica from './components/TarjetaMetrica';
 import TablaDatos from './components/TablaDatos';
 import PanelAnalitico from './components/PanelAnalitico';
-import { obtenerDatosVisualizacion, procesarDatos } from './services/dataService';
+import { obtenerDatosVisualizacion, procesarDatos, obtenerSerieDeTiempo } from './services/dataService';
 
 function App() {
+  const [filtros, setFiltros] = useState({
+    region: 'puebla',
+    fecha: ''
+  });
+
   const [datosProcesados, setDatosProcesados] = useState({
     lista: [],
     metricas: {
@@ -15,40 +22,67 @@ function App() {
     }
   });
 
+  const [datosApi, setDatosApi] = useState(null);
+  const [cargandoApi, setCargandoApi] = useState(false);
+  const [errorApi, setErrorApi] = useState(null);
+
   useEffect(() => {
-    async function cargarInformacion() {
+    async function cargarModelos() {
       const datosCrudos = await obtenerDatosVisualizacion();
       const datosListos = procesarDatos(datosCrudos);
       setDatosProcesados(datosListos);
     }
 
-    cargarInformacion();
+    cargarModelos();
   }, []);
 
+  useEffect(() => {
+    async function actualizarPorFiltros() {
+      setCargandoApi(true);
+      setErrorApi(null);
+
+      try {
+        const resultado = await obtenerSerieDeTiempo(filtros);
+        setDatosApi(resultado);
+      } catch (err) {
+        setErrorApi('Error al actualizar datos con los filtros: ' + (err.message || 'Fallo de conexión'));
+      } finally {
+        setCargandoApi(false);
+      }
+    }
+
+    actualizarPorFiltros();
+  }, [filtros]);
+
   return (
-    <div style={{ backgroundColor: '#f1f5f9', minHeight: '100vh' }}>
-      <Navbar />
-      <main style={{ maxWidth: '1100px', margin: '0 auto', padding: '30px 20px' }}>
-        <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap' }}>
-          <TarjetaMetrica 
-            titulo="Modelos Evaluados" 
-            valor={datosProcesados.metricas.totalModelos} 
-          />
-          <TarjetaMetrica 
-            titulo="Precisión Promedio" 
-            valor={datosProcesados.metricas.precisionPromedio} 
-          />
-          <TarjetaMetrica 
-            titulo="Registros Analizados" 
-            valor={datosProcesados.metricas.totalDatosAnalizados} 
-          />
-        </div>
+    <DashboardLayout
+      barraSuperior={<Navbar />}
+      barraLateral={<PanelFiltros filtros={filtros} setFiltros={setFiltros} />}
+    >
+      <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap' }}>
+        <TarjetaMetrica 
+          titulo="Modelos Evaluados" 
+          valor={datosProcesados.metricas.totalModelos} 
+        />
+        <TarjetaMetrica 
+          titulo="Precisión Promedio" 
+          valor={datosProcesados.metricas.precisionPromedio} 
+        />
+        <TarjetaMetrica 
+          titulo="Registros Analizados" 
+          valor={datosProcesados.metricas.totalDatosAnalizados} 
+        />
+      </div>
 
-        <TablaDatos datos={datosProcesados.lista} />
+      <PanelAnalitico 
+        datos={datosApi} 
+        cargando={cargandoApi} 
+        error={errorApi} 
+        filtros={filtros} 
+      />
 
-        <PanelAnalitico />
-      </main>
-    </div>
+      <TablaDatos datos={datosProcesados.lista} />
+    </DashboardLayout>
   );
 }
 
