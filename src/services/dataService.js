@@ -1,3 +1,4 @@
+import apiClient from './apiClient';
 import datosSimulados from './datosSimulados.json';
 
 export async function obtenerDatosVisualizacion() {
@@ -30,6 +31,40 @@ export function procesarDatos(datos) {
       totalModelos,
       precisionPromedio: `${precisionPromedio}%`,
       totalDatosAnalizados: totalDatosAnalizados.toLocaleString('es-MX')
+    }
+  };
+}
+
+export async function obtenerSerieDeTiempo(latitud = 19.0414, longitud = -98.2063) {
+  const respuesta = await apiClient.get('/forecast', {
+    params: {
+      latitude: latitud,
+      longitude: longitud,
+      daily: 'temperature_2m_max,temperature_2m_min,precipitation_sum',
+      timezone: 'auto'
+    }
+  });
+
+  const payload = respuesta.data;
+
+  const serieLimpia = payload.daily.time.map((fecha, index) => ({
+    id: index + 1,
+    fecha,
+    tempMax: payload.daily.temperature_2m_max[index],
+    tempMin: payload.daily.temperature_2m_min[index],
+    precipitacion: payload.daily.precipitation_sum[index]
+  }));
+
+  const sumaMax = serieLimpia.reduce((acum, dia) => acum + dia.tempMax, 0);
+  const promedioTempMax = (sumaMax / serieLimpia.length).toFixed(1);
+  const totalLluvia = serieLimpia.reduce((acum, dia) => acum + dia.precipitacion, 0).toFixed(1);
+
+  return {
+    dias: serieLimpia,
+    resumen: {
+      totalDias: serieLimpia.length,
+      promedioTempMax: `${promedioTempMax} °C`,
+      totalLluvia: `${totalLluvia} mm`
     }
   };
 }
