@@ -5,7 +5,14 @@ import PanelFiltros from './components/PanelFiltros';
 import TarjetaMetrica from './components/TarjetaMetrica';
 import TablaDatos from './components/TablaDatos';
 import PanelAnalitico from './components/PanelAnalitico';
-import { obtenerDatosVisualizacion, procesarDatos, obtenerSerieDeTiempo } from './services/dataService';
+import GraficoTendencia from './components/charts/GraficoTendencia';
+import GraficoComparativo from './components/charts/GraficoComparativo';
+import {
+  obtenerDatosVisualizacion,
+  procesarDatos,
+  obtenerSerieDeTiempo,
+  formatearParaGrafico
+} from './services/dataService';
 
 function App() {
   const [filtros, setFiltros] = useState({
@@ -54,6 +61,9 @@ function App() {
     actualizarPorFiltros();
   }, [filtros]);
 
+  const datosTendencia = formatearParaGrafico(datosApi ? datosApi.dias : [], 'tempMax');
+  const datosComparativa = formatearParaGrafico(datosApi ? datosApi.dias : [], 'precipitacion');
+
   return (
     <DashboardLayout
       barraSuperior={<Navbar />}
@@ -71,6 +81,17 @@ function App() {
         <TarjetaMetrica 
           titulo="Registros Analizados" 
           valor={datosProcesados.metricas.totalDatosAnalizados} 
+        />
+      </div>
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '20px' }}>
+        <GraficoTendencia
+          datos={datosTendencia}
+          titulo={`Tendencia Temp. Máxima — ${datosApi ? datosApi.ciudad : ''}`}
+        />
+        <GraficoComparativo
+          datos={datosComparativa}
+          titulo={`Precipitación Diaria (mm) — ${datosApi ? datosApi.ciudad : ''}`}
         />
       </div>
 

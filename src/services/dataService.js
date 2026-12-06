@@ -82,3 +82,20 @@ export async function obtenerSerieDeTiempo(filtros = { region: 'puebla', fecha: 
     }
   };
 }
+
+export function formatearParaGrafico(datosCrudos, campoValor = 'tempMax') {
+  if (!Array.isArray(datosCrudos) || datosCrudos.length === 0) {
+    return {
+      labels: [],
+      values: []
+    };
+  }
+
+  const labels = datosCrudos.map((item) => item.fecha || item.etiqueta || '');
+  const values = datosCrudos.map((item) => Number(item[campoValor] ?? 0));
+
+  return {
+    labels,
+    values
+  };
+}

@@ -1,6 +1,15 @@
 import TarjetaMetrica from './TarjetaMetrica';
 
+const NOMBRES_CIUDADES = {
+  puebla: 'Puebla, México',
+  cdmx: 'Ciudad de México',
+  monterrey: 'Monterrey, Nuevo León',
+  guadalajara: 'Guadalajara, Jalisco'
+};
+
 function PanelAnalitico({ datos, cargando, error, filtros }) {
+  const nombreCiudadActual = NOMBRES_CIUDADES[filtros.region] || (datos ? datos.ciudad : 'Cargando región...');
+
   return (
     <section style={{
       backgroundColor: '#ffffff',
@@ -12,7 +21,7 @@ function PanelAnalitico({ datos, cargando, error, filtros }) {
     }}>
       <div style={{ marginBottom: '20px' }}>
         <h2 style={{ margin: 0, fontSize: '20px', color: '#0f172a' }}>
-          Análisis Climático Interactivo — {datos ? datos.ciudad : 'Cargando región...'}
+          Análisis Climático Interactivo — {nombreCiudadActual}
         </h2>
         <p style={{ margin: '4px 0 0 0', fontSize: '14px', color: '#64748b' }}>
           {filtros.fecha ? `Mostrando datos filtrados para la fecha: ${filtros.fecha}` : 'Mostrando pronóstico completo de los próximos 7 días'}
